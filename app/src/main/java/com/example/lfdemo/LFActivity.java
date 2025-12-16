@@ -58,28 +58,24 @@ public class LFActivity extends LFBaseActivity implements View.OnClickListener {
 
     @Override
     public void onClick(View v) {
-        switch (v.getId ()) {
-            case R.id.btnOpen:
-                if (this.open ()) {
-                    btnOpen.setEnabled (false);
-                    btnClose.setEnabled (true);
-                }
-                break;
-            case R.id.btnClose:
-                this.close ();
-                btnOpen.setEnabled (true);
-                btnClose.setEnabled (false);
-                break;
-            case R.id.btnPowerOn:
-                PowerUtil.power_uhf ("1");
-                btPowerOn.setEnabled (false);
-                btPowerOff.setEnabled (true);
-                break;
-            case R.id.btnPowerOff:
-                PowerUtil.power_uhf ("0");
-                btPowerOn.setEnabled (true);
-                btPowerOff.setEnabled (false);
-                break;
+
+        if (v.getId() == R.id.btnOpen) {
+            if (this.open()) {
+                btnOpen.setEnabled(false);
+                btnClose.setEnabled(true);
+            }
+        } else if (v.getId() == R.id.btnClose) {
+            this.close();
+            btnOpen.setEnabled(true);
+            btnClose.setEnabled(false);
+        } else if (v.getId() == R.id.btnPowerOn) {
+            PowerUtil.power_uhf("1");
+            btPowerOn.setEnabled(false);
+            btPowerOff.setEnabled(true);
+        } else if (v.getId() == R.id.btnPowerOff) {
+            PowerUtil.power_uhf("0");
+            btPowerOn.setEnabled(true);
+            btPowerOff.setEnabled(false);
         }
     }
 
@@ -93,43 +89,45 @@ public class LFActivity extends LFBaseActivity implements View.OnClickListener {
 
     @Override
     protected void onDataReceived(final byte[] buffer, final int size) {
-        // TODO Auto-generated method stub
         runOnUiThread (new Runnable () {
-
             public void run() {
-                byte[] id=new byte[size];
-                if (mReception != null) {
-                    if (size > 0) {
-                        System.arraycopy (buffer, 0, id, 0, size);
-                        String hex=ByteUtils.bytesToHexString (id);
-                        if (hex.length () == 60) {
-                            StringBuffer stringBuffer=new StringBuffer ();
-                            String ASCIItoHex=ByteUtils.convertHexToString (hex);
-                            String temp=ByteUtils.rev (ASCIItoHex.substring (1, 15)); // card number
+                if (mReception != null && size > 0) {
+                    byte[] id = new byte[size];
+                    System.arraycopy (buffer, 0, id, 0, size);
+                    String hex = ByteUtils.bytesToHexString (id);
 
-                            String sub=temp.substring (0, 4); // card number
-                            stringBuffer.append (ByteUtils.hexToDecimal (sub));
-                            sub=temp.substring (4, temp.length ()); // country code
-                            String s=new BigInteger (sub, 16).toString ();
-                            stringBuffer.append (s);
-                            String data="";
-                            if (stringBuffer.toString ().length () != 15) {
-                                data=ByteUtils.pad1 (stringBuffer.toString (), 15, false);
-                            } else {
-                                data=stringBuffer.toString ();
-                            }
-                            soundpool.play (soundid, 1, 1, 0, 0, 1);
-                            mReception.setText ("");
-                            mReception.append ("" + data); // show number
+                    if (hex.length() == 60) {
+                        // 转换hex到ASCII字符串
+                        String ASCIItoHex = ByteUtils.convertHexToString (hex);
+                        // 反转第1到15位字符（卡号数据）
+                        String temp = ByteUtils.rev (ASCIItoHex.substring (1, 15));
+
+                        // 提取卡号部分(前4个字符)和国家代码部分(后10个字符)
+                        String cardNumberHex = temp.substring (0, 4);     // 卡号部分(十六进制)
+                        String countryCodeHex = temp.substring (4);       // 国家代码部分(十六进制)
+
+                        // 直接组合十六进制数据，不需要转换为十进制
+                        String fullHexData = cardNumberHex + countryCodeHex;
+
+                        // 根据需要进行填充
+                        String data = "";
+                        if (fullHexData.length() != 15) {
+                            data = ByteUtils.pad1(fullHexData, 15, false);
                         } else {
-                            Toast.makeText (LFActivity.this, "read error", Toast.LENGTH_SHORT).show ();
+                            data = fullHexData;
                         }
 
+                        soundpool.play (soundid, 1, 1, 0, 0, 1);
+                        mReception.setText ("");
+                        mReception.append (data); // 显示十六进制数据
+                    } else {
+                        Toast.makeText (LFActivity.this, "read error", Toast.LENGTH_SHORT).show ();
                     }
                 }
             }
         });
     }
+
 
 
     public void showResult(byte[] buff) {
