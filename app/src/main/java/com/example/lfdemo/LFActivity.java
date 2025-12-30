@@ -109,6 +109,11 @@ public class LFActivity extends LFBaseActivity implements View.OnClickListener {
                         // 直接组合十六进制数据，不需要转换为十进制
                         String fullHexData = cardNumberHex + countryCodeHex;
 
+                        // 对长度不足12位的十六进制数据前补零
+                        if (fullHexData.length() < 12) {
+                            fullHexData = ByteUtils.padHexWithZeros(fullHexData, 12);
+                        }
+
                         // 根据需要进行填充
                         String data = "";
                         if (fullHexData.length() != 15) {

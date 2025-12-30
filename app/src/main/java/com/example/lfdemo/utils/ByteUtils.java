@@ -205,6 +205,27 @@ public class ByteUtils {
         return stringBuffer1.insert(3, stringBuffer2.toString ()).toString();
     }
 
+    public static String padHexWithZeros(String hexStr, int minLength) {
+        if (hexStr == null) {
+            hexStr = "";
+        }
+        if (hexStr.length() >= minLength) {
+            return hexStr; // 长度已满足要求，不处理
+        }
+
+        StringBuilder padded = new StringBuilder();
+        int paddingNeeded = minLength - hexStr.length();
+
+        // 在前面补0
+        for (int i = 0; i < paddingNeeded; i++) {
+            padded.append("0");
+        }
+        padded.append(hexStr);
+
+        return padded.toString();
+    }
+
+
     public static String  hexToDecimal(String hex){
 
         int outcome = 0;
